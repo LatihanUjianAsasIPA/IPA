@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Ujian ASAS - IPA Kelas 7 (Edubox Pinisi Style)</title>
+<style>
+  :root {
+    --navy: #0f294a;
+    --blue-primary: #1b4b8a;
+    --blue-light: #e8f1fb;
+    --teal: #0d9488;
+    --teal-hover: #0f766e;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --danger: #dc2626;
+    --danger-light: #fee2e2;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { box-sizing: border-box; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; display: flex; flex-direction: column; }
+  
+  /* Header */
+  header {
+    background: linear-gradient(135deg, var(--navy), var(--blue-primary));
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    background: var(--teal);
+    color: white;
+    font-weight: 800;
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-size: 18px;
+    letter-spacing: 0.5px;
+  }
+  .brand-title h1 { font-size: 17px; font-weight: 700; }
+  .brand-title p { font-size: 12px; color: #cbd5e1; }
+  
+  .exam-controls { display: flex; align-items: center; gap: 12px; }
+  .timer-box {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.25);
+    padding: 6px 14px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 16px;
+  }
+  .timer-box.warning { background: var(--danger); border-color: #fca5a5; animation: pulse 1s infinite; }
+  @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.8; } }
+  
+  .btn {
+    border: none;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-primary { background: var(--blue-primary); color: white; }
+  .btn-primary:hover:not(:disabled) { background: var(--navy); }
+  .btn-teal { background: var(--teal); color: white; }
+  .btn-teal:hover:not(:disabled) { background: var(--teal-hover); }
+  .btn-amber { background: var(--amber); color: #1e293b; }
+  .btn-amber:hover:not(:disabled) { background: #d97706; color: white; }
+  .btn-outline { background: white; color: var(--text); border: 1px solid var(--border); }
+  .btn-outline:hover:not(:disabled) { background: #f8fafc; }
+  .btn-danger { background: var(--danger); color: white; }
+  .btn-danger:hover:not(:disabled) { background: #b91c1c; }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  /* Login / Identity Screen */
+  .container { max-width: 1240px; width: 100%; margin: 24px auto; padding: 0 16px; flex: 1; }
+  .login-card {
+    max-width: 520px;
+    margin: 40px auto;
+    background: var(--card);
+    border-radius: 14px;
+    padding: 32px;
+    box-shadow: 0 10px 25px rgba(15, 41, 74, 0.08);
+    border-top: 5px solid var(--teal);
+  }
+  .login-card h2 { color: var(--navy); margin-bottom: 6px; font-size: 22px; }
+  .login-card p.sub { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .form-group { margin-bottom: 16px; }
+  .form-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+  .form-group input, .form-group select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .form-group input:focus { outline: none; border-color: var(--blue-primary); box-shadow: 0 0 0 3px var(--blue-light); }
+  .exam-info-box {
+    background: var(--blue-light);
+    border-left: 4px solid var(--blue-primary);
+    padding: 12px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+
+  /* Exam Workspace */
+  .exam-layout { display: grid; grid-template-columns: 1fr 330px; gap: 20px; align-items: start; }
+  @media (max-width: 900px) { .exam-layout { grid-template-columns: 1fr; } }
+  
+  .question-panel, .nav-panel {
+    background: var(--card);
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+  }
+  .q-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8fafc;
+    border-radius: 12px 12px 0 0;
+  }
+  .q-badge {
+    background: var(--navy);
+    color: white;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .q-topic { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .q-body { padding: 24px 20px; font-size: 15.5px; line-height: 1.65; }
+  .q-text { margin-bottom: 20px; white-space: pre-line; }
+  
+  .options-list { display: flex; flex-direction: column; gap: 12px; }
+  .option-item {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .option-item:hover { border-color: var(--blue-primary); background: #f8fafc; }
+  .option-item.selected { border-color: var(--blue-primary); background: var(--blue-light); }
+  .option-letter {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1.5px solid var(--blue-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--blue-primary);
+    flex-shrink: 0;
+  }
+  .option-item.selected .option-letter { background: var(--blue-primary); color: white; }
+  .option-text { padding-top: 4px; font-size: 15px; }
+
+  .q-footer {
+    padding: 16px 20px;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    background: #f8fafc;
+    border-radius: 0 0 12px 12px;
+  }
+
+  /* Navigation Panel */
+  .nav-header { padding: 16px; border-bottom: 1px solid #e2e8f0; }
+  .nav-header h3 { font-size: 15px; color: var(--navy); margin-bottom: 4px; }
+  .student-meta { font-size: 12px; color: var(--muted); }
+  .nav-grid {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  .nav-btn {
+    aspect-ratio: 1;
+    border: 1.5px solid var(--border);
+    background: white;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    position: relative;
+    transition: 0.12s;
+  }
+  .nav-btn:hover { border-color: var(--blue-primary); }
+  .nav-btn.answered { background: var(--teal); color: white; border-color: var(--teal); }
+  .nav-btn.doubt { background: var(--amber); color: #1e293b; border-color: #d97706; }
+  .nav-btn.active { box-shadow: 0 0 0 3px var(--navy); }
+  
+  .legend {
+    padding: 0 16px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .dot { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+  .nav-actions { padding: 16px; border-top: 1px solid #e2e8f0; }
+
+  /* Result Screen */
+  .result-header-card {
+    background: var(--card);
+    border-radius: 14px;
+    padding: 28px;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+    border-top: 5px solid var(--navy);
+  }
+  .score-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 16px;
+    margin-top: 20px;
+  }
+  .stat-box {
+    padding: 16px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    text-align: center;
+  }
+  .stat-box.main-score { background: var(--navy); color: white; border: none; }
+  .stat-val { font-size: 28px; font-weight: 800; margin-bottom: 4px; }
+  .stat-lbl { font-size: 12px; opacity: 0.85; font-weight: 600; }
+
+  .review-card {
+    background: var(--card);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border-left: 5px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+  }
+  .review-card.correct { border-left-color: var(--success); }
+  .review-card.wrong { border-left-color: var(--danger); }
+  .review-status {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .status-correct { background: var(--success-light); color: var(--success); }
+  .status-wrong { background: var(--danger-light); color: var(--danger); }
+  .explanation-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    font-size: 14px;
+    line-height: 1.55;
+  }
+
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">CBT ASAS</div>
+    <div class="brand-title">
+      <h1>ASAS IPA KELAS 7 SMP</h1>
+      <p>Asesmen Sumatif Akhir Semester • 40 Soal Pilihan Ganda</p>
+    </div>
+  </div>
+  <div class="exam-controls hidden" id="headerControls">
+    <div class="timer-box" id="timerDisplay">⏱ 90:00</div>
+    <button class="btn btn-outline btn-sm" id="pauseBtn" onclick="togglePause()">Jeda</button>
+    <button class="btn btn-outline btn-sm" onclick="resetTimer()">Reset Waktu</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- SCREEN 1: IDENTITAS PESERTA -->
+  <div id="loginScreen" class="login-card">
+    <h2>Konfirmasi Data Peserta</h2>
+    <p class="sub">Silakan lengkapi identitas sebelum memulai ujian ASAS IPA Kelas 7.</p>
+    
+    <div class="exam-info-box">
+      <strong>Informasi Ujian:</strong><br>
+      • Mata Pelajaran: Ilmu Pengetahuan Alam (IPA)<br>
+      • Jumlah Soal: 40 Butir Pilihan Ganda (Sesuai Kisi-Kisi No. 1–40)<br>
+      • Alokasi Waktu: 90 Menit
+    </div>
+
+    <div class="form-group">
+      <label for="studentName">Nama Lengkap Peserta</label>
+      <input type="text" id="studentName" placeholder="Masukkan nama lengkap..." required>
+    </div>
+    <div class="form-group">
+      <label for="studentClass">Kelas</label>
+      <select id="studentClass">
+        <option value="VII-A">VII-A</option>
+        <option value="VII-B">VII-B</option>
+        <option value="VII-C">VII-C</option>
+        <option value="VII-D">VII-D</option>
+        <option value="VII-E">VII-E</option>
+        <option value="VII-F">VII-F</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="studentNumber">Nomor Peserta / Absen</label>
+      <input type="text" id="studentNumber" placeholder="Contoh: 07-001">
+    </div>
+    <button class="btn btn-teal" style="width: 100%; padding: 12px; font-size: 15px;" onclick="startExam()">Mulai Mengerjakan Ujian</button>
+  </div>
+
+  <!-- SCREEN 2: WORKSPACE UJIAN -->
+  <div id="examScreen" class="exam-layout hidden">
+    <div class="question-panel">
+      <div class="q-header">
+        <span class="q-badge" id="qNumberBadge">Soal No. 1</span>
+        <span class="q-topic" id="qTopicBadge">Kisi-kisi #1</span>
+      </div>
+      <div class="q-body">
+        <div class="q-text" id="questionText"></div>
+        <div class="options-list" id="optionsContainer"></div>
+      </div>
+      <div class="q-footer">
+        <button class="btn btn-outline" id="prevBtn" onclick="prevQuestion()">← Sebelumnya</button>
+        <button class="btn btn-amber" id="doubtBtn" onclick="toggleDoubt()">Ragu-Ragu</button>
+        <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()">Selanjutnya →</button>
+      </div>
+    </div>
+
+    <div class="nav-panel">
+      <div class="nav-header">
+        <h3>Navigasi Nomor Soal</h3>
+        <div class="student-meta" id="displayStudentInfo">Peserta: -</div>
+      </div>
+      <div class="nav-grid" id="navGrid"></div>
+      <div class="legend">
+        <div class="legend-item"><span class="dot" style="background: var(--teal);"></span> Sudah Dijawab</div>
+        <div class="legend-item"><span class="dot" style="background: var(--amber);"></span> Ragu-Ragu</div>
+        <div class="legend-item"><span class="dot" style="background: white; border: 1px solid var(--border);"></span> Belum Dijawab</div>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-danger" style="width: 100%;" onclick="confirmSubmit()">Selesai & Kumpulkan Ujian</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: HASIL & PEMBAHASAN -->
+  <div id="resultScreen" class="hidden">
+    <div class="result-header-card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+        <div>
+          <h2 style="color:var(--navy);">Hasil Asesmen Sumatif Akhir Semester (ASAS)</h2>
+          <p id="resultStudentMeta" style="color:var(--muted); font-size:14px; margin-top:4px;"></p>
+        </div>
+        <button class="btn btn-primary" onclick="restartExam()">Ulangi Ujian</button>
+      </div>
+      <div class="score-grid">
+        <div class="stat-box main-score">
+          <div class="stat-val" id="finalScore">0</div>
+          <div class="stat-lbl">NILAI AKHIR (SKALA 100)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--success);" id="correctCount">0</div>
+          <div class="stat-lbl">JAWABAN BENAR</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--danger);" id="wrongCount">0</div>
+          <div class="stat-lbl">JAWABAN SALAH</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-val" style="color:var(--muted);" id="unansweredCount">0</div>
+          <div class="stat-lbl">TIDAK DIJAWAB</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-bottom: 14px; color: var(--navy);">Tinjauan & Pembahasan Lengkap (No. 1–40)</h3>
+    <div id="reviewContainer"></div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    topic: "Hakikat Ilmu Sains (Cabang Ilmu Sains)",
+    q: "Perhatikan empat peristiwa dan percobaan berikut:
+1. Mengamati pergerakan lempeng tektonik penyebab gempa bumi.
+2. Meneliti reaksi asam dengan basa untuk menghasilkan garam.
+3. Mengukur percepatan gerak benda yang ditarik gaya tetap.
+4. Mempelajari struktur jaringan pengangkut pada tumbuhan paku.
+
+Pasangan cabang ilmu sains yang sesuai untuk peristiwa 1 sampai 4 secara berurutan adalah ....",
+    options: [
+      "Geologi, Kimia, Fisika, Biologi",
+      "Astronomi, Fisika, Kimia, Ekologi",
+      "Geologi, Biologi, Fisika, Kimia",
+      "Ekologi, Kimia, Astronomi, Botani"
+    ],
+    ans: 0,
+    exp: "Lempeng tektonik dan gempa dipelajari dalam Geologi; reaksi asam-basa merupakan bagian dari Kimia; gerak dan gaya termasuk kajian Fisika; sedangkan jaringan tumbuhan merupakan objek kajian Biologi."
+  },
+  {
+    topic: "Hakikat Ilmu Sains (Alat Laboratorium)",
+    q: "Seorang siswa ingin mengukur volume cairan sebanyak 25 mL secara teliti dan memanaskannya di atas pembakar spiritus. Alat laboratorium yang paling tepat digunakan untuk mengukur volume cairan secara teliti tersebut adalah ....",
+    options: [
+      "Labu Erlenmeyer",
+      "Gelas ukur",
+      "Cawan petri",
+      "Kaki tiga"
+    ],
+    ans: 1,
+    exp: "Gelas ukur berfungsi mengukur volume zat cair secara teliti dengan skala mililiter. Labu Erlenmeyer lebih berfungsi untuk mencampur dan memanaskan larutan (skalanya kurang teliti), cawan petri untuk membiakkan mikroorganisme, dan kaki tiga sebagai penyangga saat pemanasan."
+  },
+  {
+    topic: "Hakikat Ilmu Sains (Keselamatan Kerja)",
+    q: "Saat melakukan praktikum pembakaran zat di laboratorium, Raka membiarkan rambut panjangnya terurai tanpa diikat, tidak memakai jas lab, dan meletakkan botol alkohol terbuka di dekat nyala api Bunsen. Tindakan yang seharusnya dilakukan Raka sesuai tata tertib keselamatan kerja laboratorium adalah ....",
+    options: [
+      "Menyalakan api lebih besar agar reaksi cepat selesai",
+      "Mengikat rambut, mengenakan jas lab, serta menjauhkan bahan mudah terbakar dari api",
+      "Mencicipi sedikit larutan untuk mengetahui sifat asamnya",
+      "Membuang sisa zat kimia padat ke wastafel sambil menyalakan keran"
+    ],
+    ans: 1,
+    exp: "Tata tertib keselamatan laboratorium mewajibkan praktikan mengikat rambut panjang agar tidak tersambar api atau terkena bahan kimia, memakai jas lab sebagai pelindung tubuh, serta menjauhkan bahan mudah terbakar (seperti alkohol) dari sumber nyala api."
+  },
+  {
+    topic: "Hakikat Ilmu Sains (Ilmuwan Sains)",
+    q: "Seorang ilmuwan merancang teleskop refraktor astronomi dengan penyempurnaan sistem lensa dan melakukan pengamatan benda-benda langit seperti fase Venus serta satelit alami Jupiter pada awal abad ke-17. Ilmuwan yang berperan penting dalam penemuan dan pengamatan tersebut adalah ....",
+    options: [
+      "Isaac Newton",
+      "Galileo Galilei",
+      "Antoine Lavoisier",
+      "Alexander Fleming"
+    ],
+    ans: 1,
+    exp: "Galileo Galilei menyempurnakan teleskop refraktor untuk pengamatan astronomi pada tahun 1609 dan menemukan empat satelit terbesar Jupiter serta mengamati fase-fase Venus."
+  },
+  {
+    topic: "Hakikat Ilmu Sains (Simbol Bahan Kimia)",
+    q: "Pada sebuah botol reagen di laboratorium terdapat simbol tengkorak menyilang di atas dua tulang. Arti dari simbol bahaya kimia tersebut adalah ....",
+    options: [
+      "Mudah meledak (explosive)",
+      "Bersifat korosif (corrosive)",
+      "Beracun (toxic)",
+      "Mudah terbakar (flammable)"
+    ],
+    ans: 2,
+    exp: "Simbol tengkorak dan tulang bersilang menandakan bahan kimia beracun (toxic) yang dapat menyebabkan keracunan serius bahkan kematian jika terhirup, tertelan, atau terserap kulit."
+  },
+  {
+    topic: "Metode Ilmiah (Variabel Penelitian)",
+    q: "Seorang siswa menyelidiki pengaruh suhu air terhadap kecepatan larut gula pasir dengan data berikut:
+- Air suhu 20°C (100 mL, 10 gram gula): larut dalam 48 detik
+- Air suhu 40°C (100 mL, 10 gram gula): larut dalam 25 detik
+- Air suhu 80°C (100 mL, 10 gram gula): larut dalam 9 detik
+
+Analisis variabel yang tepat dari percobaan tersebut adalah ....",
+    options: [
+      "Variabel bebas: waktu larut gula; variabel terikat: suhu air",
+      "Variabel bebas: suhu air; variabel terikat: waktu larut gula; variabel kontrol: volume air dan massa gula",
+      "Variabel bebas: massa gula; variabel terikat: suhu air; variabel kontrol: waktu larut",
+      "Variabel bebas: volume air; variabel terikat: massa gula; variabel kontrol: suhu air"
+    ],
+    ans: 1,
+    exp: "Variabel bebas adalah faktor yang sengaja diubah-ubah peneliti (suhu air: 20°C, 40°C, 80°C). Variabel terikat adalah hasil yang diamati/diukur (waktu larut gula). Variabel kontrol adalah faktor yang dibuat tetap sama (volume air 100 mL dan massa gula 10 gram)."
+  },
+  {
+    topic: "Metode Ilmiah (Alur Metode Ilmiah)",
+    q: "Dina berencana meneliti pengaruh intensitas cahaya matahari terhadap tinggi batang kacang hijau. Ia menyusun rencana kerja berikut:
+1. Menyimpulkan bahwa cahaya memengaruhi pertumbuhan tinggi batang kacang hijau.
+2. Merumuskan masalah: "Apakah intensitas cahaya memengaruhi pertumbuhan tinggi kacang hijau?"
+3. Menyiapkan pot berisi tanah, menanam biji kacang hijau, meletakkan di tempat terang dan teduh, lalu mencatat tinggi batang setiap hari.
+4. Mengolah data rata-rata tinggi tanaman dalam tabel dan grafik.
+
+Urutan langkah metode ilmiah yang tepat adalah ....",
+    options: [
+      "2 - 3 - 4 - 1",
+      "3 - 2 - 4 - 1",
+      "2 - 4 - 3 - 1",
+      "1 - 2 - 3 - 4"
+    ],
+    ans: 0,
+    exp: "Urutan metode ilmiah yang runtut dimulai dari merumuskan masalah (2) -> merancang dan melakukan eksperimen serta mengumpulkan data (3) -> mengolah dan menganalisis data (4) -> menarik kesimpulan (1)."
+  },
+  {
+    topic: "Pengukuran (Besaran Pokok dan Satuan SI)",
+    q: "Perhatikan pasangan besaran dan satuan berikut:
+- Panjang - meter
+- Massa - kilogram
+- Waktu - sekon
+- Suhu - Kelvin
+- Kuat arus - ampere
+
+Pasangan yang seluruhnya merupakan besaran pokok beserta satuan Sistem Internasional (SI) yang benar adalah ....",
+    options: [
+      "Panjang (meter), Massa (gram), Waktu (menit)",
+      "Massa (kilogram), Waktu (sekon), Suhu (Kelvin)",
+      "Suhu (Celcius), Kuat arus (ampere), Panjang (kilometer)",
+      "Waktu (jam), Massa (kilogram), Kuat arus (volt)"
+    ],
+    ans: 1,
+    exp: "Satuan SI untuk besaran pokok meliputi panjang (meter), massa (kilogram), waktu (sekon), suhu (Kelvin), kuat arus (ampere), intensitas cahaya (kandela), dan jumlah zat (mol)."
+  },
+  {
+    topic: "Pengukuran (Satuan Baku dan Tidak Baku)",
+    q: "Tiga siswa mengukur panjang meja tulis yang sama menggunakan jengkal tangan masing-masing. Siswa pertama memperoleh hasil 7 jengkal, siswa kedua memperoleh 6,5 jengkal, dan siswa ketiga memperoleh 8 jengkal. Penyebab terjadinya perbedaan hasil pengukuran tersebut adalah ....",
+    options: [
+      "Meja mengalami penyusutan selama pengukuran berlangsung",
+      "Jengkal tangan merupakan satuan tidak baku karena panjangnya berbeda pada tiap orang",
+      "Alat ukur yang digunakan tidak memiliki skala terkecil",
+      "Terjadi kesalahan paralaks akibat posisi mata yang terlalu tinggi"
+    ],
+    ans: 1,
+    exp: "Jengkal tangan termasuk satuan tidak baku karena ukuran telapak tangan tiap individu berbeda-beda sehingga tidak menghasilkan nilai pengukuran yang seragam dan tetap."
+  },
+  {
+    topic: "Pengukuran (Pengukuran Massa)",
+    q: "Seorang siswa menimbang sebuah balok logam menggunakan neraca Ohaus tiga lengan. Posisi anting berada pada skala lengan belakang 300 g, lengan tengah 70 g, dan lengan depan 6,4 g. Total massa balok logam tersebut adalah ....",
+    options: [
+      "306,4 gram",
+      "367,4 gram",
+      "376,4 gram",
+      "386,4 gram"
+    ],
+    ans: 2,
+    exp: "Total massa pada neraca Ohaus diperoleh dengan menjumlahkan pembacaan ketiga lengan: 300 g + 70 g + 6,4 g = 376,4 gram."
+  },
+  {
+    topic: "Pengukuran (Jangka Sorong)",
+    q: "Sebuah pipa paralon diukur diameter luarnya menggunakan jangka sorong dengan ketelitian 0,01 cm. Skala utama menunjukkan angka 3,2 cm dan garis ke-6 pada skala nonius berimpit lurus dengan garis skala utama. Hasil pembacaan diameter pipa tersebut adalah ....",
+    options: [
+      "3,20 cm",
+      "3,26 cm",
+      "3,80 cm",
+      "3,86 cm"
+    ],
+    ans: 1,
+    exp: "Hasil ukur jangka sorong = Skala Utama + (Skala Nonius x 0,01 cm) = 3,2 cm + (6 x 0,01 cm) = 3,2 cm + 0,06 cm = 3,26 cm."
+  },
+  {
+    topic: "Pengukuran (Mikrometer Sekrup)",
+    q: "Ketebalan plat aluminium diukur menggunakan mikrometer sekrup dengan ketelitian 0,01 mm. Skala utama terlihat sampai tanda 2,5 mm, sedangkan skala putar menunjukkan angka 34 yang segaris dengan garis mendatar. Tebal plat aluminium tersebut adalah ....",
+    options: [
+      "2,34 mm",
+      "2,50 mm",
+      "2,84 mm",
+      "3,34 mm"
+    ],
+    ans: 2,
+    exp: "Hasil ukur mikrometer sekrup = Skala Utama + (Skala Putar x 0,01 mm) = 2,5 mm + (34 x 0,01 mm) = 2,5 mm + 0,34 mm = 2,84 mm."
+  },
+  {
+    topic: "Pengukuran (Konversi Satuan Panjang)",
+    q: "Pada latihan lari lintas alam, seorang pelari menempuh jarak 2,5 km pada sesi pagi dan 1.500 m pada sesi sore. Total jarak tempuh pelari tersebut dalam satuan meter adalah ....",
+    options: [
+      "1.650 m",
+      "2.650 m",
+      "4.000 m",
+      "4.500 m"
+    ],
+    ans: 2,
+    exp: "Konversikan kilometer ke meter: 2,5 km = 2,5 x 1.000 m = 2.500 m. Total jarak = 2.500 m + 1.500 m = 4.000 m."
+  },
+  {
+    topic: "Zat dan Perubahannya (Perubahan Wujud Zat)",
+    q: "Pada pagi hari yang sangat dingin di pegunungan, uap air di udara langsung berubah menjadi kristal-kristal es halus (bunga es) yang menempel pada daun tanpa melalui fase cair terlebih dahulu. Perubahan wujud zat yang terjadi pada peristiwa tersebut disebut ....",
+    options: [
+      "Menyublim",
+      "Mengkristal / mendeposisi",
+      "Mengembun",
+      "Mencair"
+    ],
+    ans: 1,
+    exp: "Perubahan wujud langsung dari gas (uap air) menjadi padat (kristal es) akibat pelepasan kalor disebut mengkristal atau deposisi."
+  },
+  {
+    topic: "Zat dan Perubahannya (Perubahan Wujud & Kalor)",
+    q: "Perhatikan bagan perubahan wujud zat berikut:
+Padat -> (P) -> Cair -> (Q) -> Gas
+dan
+Gas -> (R) -> Cair -> (S) -> Padat
+
+Nama proses perubahan wujud yang ditunjukkan oleh huruf P, Q, R, dan S secara berurutan adalah ....",
+    options: [
+      "Mencair, menguap, mengembun, membeku",
+      "Membeku, mengembun, menguap, mencair",
+      "Mencair, menyublim, mengkristal, membeku",
+      "Menguap, mencair, membeku, mengembun"
+    ],
+    ans: 0,
+    exp: "Padat ke cair (P) adalah mencair; cair ke gas (Q) adalah menguap; gas ke cair (R) adalah mengembun; dan cair ke padat (S) adalah membeku."
+  },
+  {
+    topic: "Zat dan Perubahannya (Massa Jenis & Terapung)",
+    q: "Kapal pesiar berbahan dasar baja yang massanya ribuan ton dapat terapung di permukaan air laut. Alasan ilmiah yang tepat untuk menjelaskan fenomena tersebut adalah ....",
+    options: [
+      "Baja pada kapal memiliki massa jenis yang lebih kecil daripada massa jenis air laut",
+      "Kapal dibuat berongga sehingga volume totalnya besar dan massa jenis rata-rata kapal lebih kecil dari massa jenis air laut",
+      "Air laut tidak memberikan gaya ke atas terhadap benda berbahan logam",
+      "Tekanan udara di atas kapal lebih besar daripada gaya gravitasi bumi"
+    ],
+    ans: 1,
+    exp: "Benda terapung jika massa jenis rata-ratanya lebih kecil daripada massa jenis zat cair. Badan kapal dirancang berongga berisi udara sehingga volume total kapal sangat besar, membuat massa jenis rata-rata kapal lebih kecil daripada massa jenis air laut."
+  },
+  {
+    topic: "Zat dan Perubahannya (Sifat Wujud Zat)",
+    q: "Perhatikan sifat tiga zat berikut:
+- Zat X: bentuk tetap, volume tetap
+- Zat Y: bentuk berubah mengikuti wadah, volume tetap
+- Zat Z: bentuk dan volume selalu berubah mengisi seluruh ruang wadah
+
+Karakteristik wujud zat X, Y, dan Z secara berurutan adalah ....",
+    options: [
+      "Cair, gas, padat",
+      "Padat, cair, gas",
+      "Gas, cair, padat",
+      "Padat, gas, cair"
+    ],
+    ans: 1,
+    exp: "Zat padat (X) bentuk dan volumenya tetap; zat cair (Y) bentuk mengikuti wadah dan volumenya tetap; gas (Z) bentuk dan volumenya selalu berubah memenuhi wadah."
+  },
+  {
+    topic: "Zat dan Perubahannya (Menghitung Massa Jenis)",
+    q: "Sebuah batu memiliki massa 240 gram. Batu tersebut dimasukkan ke dalam gelas ukur berisi air 50 mL, sehingga permukaan air naik menjadi 80 mL. Massa jenis batu tersebut adalah ....",
+    options: [
+      "2,0 g/cm3",
+      "3,0 g/cm3",
+      "4,8 g/cm3",
+      "8,0 g/cm3"
+    ],
+    ans: 3,
+    exp: "Volume batu = 80 mL - 50 mL = 30 mL = 30 cm3. Massa jenis = massa / volume = 240 g / 30 cm3 = 8,0 g/cm3."
+  },
+  {
+    topic: "Zat dan Perubahannya (Perubahan Fisika dan Kimia)",
+    q: "Perhatikan empat peristiwa berikut:
+1. Lilin meleleh saat dipanaskan
+2. Singkong difermentasi menjadi tape
+3. Bongkahan es mencair di suhu ruang
+4. Kertas terbakar menjadi abu
+
+Peristiwa yang termasuk perubahan fisika ditunjukkan oleh nomor ....",
+    options: [
+      "1 dan 2",
+      "1 dan 3",
+      "2 dan 4",
+      "3 dan 4"
+    ],
+    ans: 1,
+    exp: "Perubahan fisika tidak menghasilkan zat baru dan hanya mengubah wujud atau bentuk (lilin meleleh pada nomor 1 dan es mencair pada nomor 3)."
+  },
+  {
+    topic: "Zat dan Perubahannya (Perubahan Kimia)",
+    q: "Pagar besi yang dibiarkan di luar ruangan lama-kelamaan mengalami perkaratan (terbentuk lapisan cokelat kemerahan). Jenis perubahan dan faktor utama penyebab peristiwa tersebut adalah ....",
+    options: [
+      "Perubahan fisika; disebabkan oleh perubahan suhu siang dan malam",
+      "Perubahan kimia; disebabkan oleh interaksi besi dengan oksigen dan air/kelembapan",
+      "Perubahan kimia; disebabkan oleh pemuaian logam yang berulang",
+      "Perubahan fisika; disebabkan oleh penguapan air pada permukaan besi"
+    ],
+    ans: 1,
+    exp: "Perkaratan (korosi) merupakan perubahan kimia karena besi bereaksi dengan oksigen dan air/kelembapan udara membentuk zat baru berupa karat besi."
+  },
+  {
+    topic: "Zat dan Perubahannya (Titik Leleh dan Titik Didih)",
+    q: "Diketahui titik leleh aluminium adalah 660°C dan titik didihnya adalah 2.470°C. Wujud aluminium secara berurutan pada suhu 300°C, 1.000°C, dan 2.600°C adalah ....",
+    options: [
+      "Padat, cair, gas",
+      "Cair, padat, gas",
+      "Padat, gas, cair",
+      "Gas, cair, padat"
+    ],
+    ans: 0,
+    exp: "Di bawah titik leleh (300°C < 660°C) berwujud padat; di antara titik leleh dan titik didih (660°C < 1.000°C < 2.470°C) berwujud cair; dan di atas titik didih (2.600°C > 2.470°C) berwujud gas."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Skala Termometer)",
+    q: "Suatu termometer X memiliki titik beku air 20°X dan titik didih air 120°X. Jika suhu suatu benda diukur dengan termometer Celcius menunjukkan 60°C, maka suhu benda tersebut pada termometer X adalah ....",
+    options: [
+      "60°X",
+      "70°X",
+      "80°X",
+      "100°X"
+    ],
+    ans: 2,
+    exp: "Perbandingan skala: (Tx - 20) / (120 - 20) = (60 - 0) / (100 - 0), sehingga (Tx - 20) / 100 = 60 / 100, Tx - 20 = 60, dan Tx = 80°X."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Menghitung Kalor)",
+    q: "Sebanyak 500 gram cairan pendingin bersuhu 20°C dipanaskan hingga suhunya menjadi 40°C. Jika kalor jenis cairan pendingin tersebut adalah 2.000 J/(kg°C), besar kalor yang diperlukan adalah ....",
+    options: [
+      "10.000 J",
+      "20.000 J",
+      "40.000 J",
+      "80.000 J"
+    ],
+    ans: 1,
+    exp: "Massa = 500 g = 0,5 kg, kalor jenis = 2.000 J/(kg°C), perubahan suhu = 40°C - 20°C = 20°C. Kalor = 0,5 x 2.000 x 20 = 20.000 J."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Grafik Pemanasan Zat)",
+    q: "Pada proses pemanasan es bersuhu -10°C hingga mendidih pada 100°C, terdapat segmen grafik mendatar (suhu tidak berubah meski kalor terus diberikan) pada suhu 0°C dan 100°C. Makna segmen mendatar tersebut adalah ....",
+    options: [
+      "Kalor yang diserap digunakan untuk mengubah wujud zat (melebur atau menguap)",
+      "Sumber panas dimatikan sehingga suhu zat berhenti naik",
+      "Kalor dilepaskan ke lingkungan secara keseluruhan",
+      "Massa zat berkurang menjadi nol selama pemanasan"
+    ],
+    ans: 0,
+    exp: "Selama proses perubahan wujud (melebur di 0°C dan mendidih/menguap di 100°C), kalor laten yang diserap digunakan seluruhnya untuk memutus ikatan antarpartikel zat sehingga suhu tidak mengalami kenaikan."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Perpindahan Kalor)",
+    q: "Ibu merebus air menggunakan panci aluminium di atas kompor gas. Panas dari nyala api merambat melalui dinding panci hingga ke air, kemudian air bagian bawah yang panas bergerak ke atas dan air dingin turun ke bawah hingga seluruh air mendidih. Peristiwa perpindahan kalor yang terjadi berturut-turut adalah ....",
+    options: [
+      "Konveksi lalu konduksi",
+      "Konduksi lalu konveksi",
+      "Radiasi lalu konduksi",
+      "Konduksi lalu radiasi"
+    ],
+    ans: 1,
+    exp: "Perambatan panas melalui logam panci tanpa disertai perpindahan partikel logam disebut konduksi, sedangkan pergerakan aliran air panas naik dan air dingin turun disebut konveksi."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Analisis Isolasi Termal)",
+    q: "Sebuah wadah penyimpan air panas dirancang dengan lapisan dalam mengilap, ruang hampa udara di dinding ganda, serta penutup rapat berbahan isolator. Kombinasi tersebut paling efektif menghambat perpindahan kalor karena ....",
+    options: [
+      "Lapisan mengilap menghambat konduksi, ruang hampa menghambat radiasi, dan tutup menghambat konveksi",
+      "Lapisan mengilap menghambat radiasi, ruang hampa menghambat konduksi dan konveksi, serta tutup mengurangi konveksi/penguapan",
+      "Ruang hampa mempercepat radiasi dan menghentikan konduksi",
+      "Tutup isolator menyerap seluruh kalor agar air tetap dingin"
+    ],
+    ans: 1,
+    exp: "Permukaan mengilap memantulkan kembali gelombang panas sehingga menghambat radiasi; ruang hampa meniadakan partikel medium sehingga mencegah konduksi dan konveksi; dan tutup isolator mencegah hilangnya kalor lewat udara/uap keluar."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Aplikasi Pemuaian)",
+    q: "Seorang tukang kayu membuat bingkai pintu atau jendela sedikit lebih longgar dari ukuran daun pintu/jendela pada cuaca sejuk. Tujuan tindakan tersebut berdasarkan konsep pemuaian zat padat adalah ....",
+    options: [
+      "Agar kayu menyusut saat suhu udara meningkat",
+      "Agar daun pintu/jendela tidak macet atau melengkung saat memuai ketika suhu panas",
+      "Untuk mencegah terjadinya penguapan pada permukaan kayu",
+      "Agar massa jenis kayu menjadi lebih besar pada musim kemarau"
+    ],
+    ans: 1,
+    exp: "Saat cuaca panas, suhu meningkat sehingga daun pintu atau jendela mengalami pemuaian. Celah pada bingkai memberi ruang muai agar pintu/jendela tidak terjepit atau melengkung."
+  },
+  {
+    topic: "Suhu, Kalor, dan Pemuaian (Pemuaian Panjang Rel)",
+    q: "Pada pemasangan sambungan rel kereta api, antarbatang rel diberi celah tertentu. Jika pada siang hari yang terik rel memuai tetapi celah terlalu sempit, akibat yang dapat terjadi adalah ....",
+    options: [
+      "Rel menyusut sehingga kereta anjlok ke dalam tanah",
+      "Rel melengkung (buckling) karena tidak ada ruang untuk pemuaian panjang",
+      "Sambungan rel menjadi longgar dan terlepas sendiri",
+      "Panjang rel berkurang drastis pada suhu tinggi"
+    ],
+    ans: 1,
+    exp: "Baja rel memuai memanjang saat terkena panas matahari siang hari. Jika celah sambungan tidak cukup untuk menampung pertambahan panjang tersebut, kedua ujung rel akan saling mendorong hingga rel melengkung (buckling)."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Perubahan Abiotik)",
+    q: "Suatu ekosistem kolam mengalami gelombang panas ekstrem disertai limpasan pupuk pertanian berlebihan ke dalam air. Urutan dampak ekologis beruntun yang paling logis terhadap keseimbangan komponen biotik adalah ....",
+    options: [
+      "Pertumbuhan alga melonjak pesat -> saat mati diuraikan bakteri yang menghabiskan oksigen terlarut -> ikan dan organisme aerobik mati",
+      "Ikan bertambah banyak -> oksigen air meningkat -> alga punah seluruhnya",
+      "Suhu air turun drastis -> tumbuhan air membeku -> dekomposer berhenti bekerja",
+      "Pupuk membunuh seluruh bakteri -> air menjadi sangat jernih -> populasi ikan meningkat pesat"
+    ],
+    ans: 0,
+    exp: "Limpasan pupuk memicu eutrofikasi (algal bloom). Ketika alga berlebih mati, bakteri pengurai bekerja ekstra dan menghabiskan oksigen terlarut, sehingga ikan dan organisme air mati kekurangan oksigen."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Rantai Makanan)",
+    q: "Perhatikan rantai makanan berikut:
+Padi -> Tikus -> Ular -> Elang
+
+Jika populasi ular menurun drastis akibat perburuan liar, dampak yang paling mungkin terjadi dalam jangka pendek adalah ....",
+    options: [
+      "Populasi tikus meningkat dan populasi padi menurun",
+      "Populasi tikus menurun dan populasi padi meningkat",
+      "Populasi elang meningkat pesat karena tidak ada pesaing",
+      "Populasi padi meningkat karena tikus tidak makan padi"
+    ],
+    ans: 0,
+    exp: "Ular adalah predator alami tikus. Jika ular berkurang drastis, populasi tikus akan meningkat karena pemangsanya berkurang, sehingga konsumsi padi oleh tikus bertambah dan populasi padi menurun."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Satuan Organisasi)",
+    q: "Di sebuah ruang penangkaran terdapat sekelompok kucing dan sekelompok kelinci yang dipelihara bersama dalam satu area. Jika di area tersebut juga terdapat tanaman rumput, cacing tanah, serta udara dan cahaya matahari, maka kumpulan berbagai populasi makhluk hidup yang saling berinteraksi di tempat itu disebut ....",
+    options: [
+      "Individu",
+      "Populasi",
+      "Komunitas",
+      "Biosfer"
+    ],
+    ans: 2,
+    exp: "Kumpulan berbagai populasi makhluk hidup yang hidup bersama dan saling berinteraksi pada suatu area disebut komunitas."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Interaksi Antarmakhluk)",
+    q: "Tanaman cabai dan tanaman tomat ditanam sangat berdekatan di lahan sempit sehingga saling berebut air, mineral hara dalam tanah, dan cahaya matahari. Jenis interaksi antarmakhluk hidup yang terjadi antara kedua tanaman tersebut adalah ....",
+    options: [
+      "Predasi",
+      "Kompetisi",
+      "Komensalisme",
+      "Parasitisme"
+    ],
+    ans: 1,
+    exp: "Kompetisi adalah interaksi persaingan antarorganisme yang memiliki kebutuhan sumber daya terbatas yang sama (air, unsur hara, dan cahaya matahari)."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Simbiosis)",
+    q: "Perhatikan dua interaksi makhluk hidup berikut:
+1. Anggrek menempel pada batang pohon mangga untuk mendapatkan cahaya tanpa merugikan pohon mangga.
+2. Kutu kepala hidup di kulit kepala manusia dan mengisap darah sehingga menimbulkan rasa gatal serta merugikan manusia.
+
+Jenis simbiosis pada interaksi 1 dan 2 secara berurutan adalah ....",
+    options: [
+      "Mutualisme dan komensalisme",
+      "Komensalisme dan parasitisme",
+      "Parasitisme dan mutualisme",
+      "Komensalisme dan mutualisme"
+    ],
+    ans: 1,
+    exp: "Anggrek mendapat keuntungan tempat/cahaya sedangkan pohon mangga tidak dirugikan maupun diuntungkan (komensalisme). Kutu diuntungkan dengan memperoleh makanan, sedangkan manusia dirugikan (parasitisme)."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Jaring-Jaring Makanan)",
+    q: "Pada jaring-jaring makanan di ekosistem sawah, padi dimakan oleh tikus dan wereng; katak memakan wereng; ular memakan tikus dan katak; burung hantu memakan tikus. Jika populasi katak menurun tajam, organisme yang kemungkinan besar mengalami peningkatan jumlah mangsa/makanan adalah ....",
+    options: [
+      "Wereng",
+      "Ular",
+      "Burung hantu",
+      "Padi"
+    ],
+    ans: 0,
+    exp: "Jika katak menurun tajam, wereng kehilangan predator utamanya sehingga populasi wereng meningkat."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Tingkat Trofik)",
+    q: "Perhatikan skema rantai makanan berikut:
+Fitoplankton -> Zooplankton -> Ikan kecil -> Burung bangau
+
+Peran zooplankton pada skema rantai makanan tersebut adalah ....",
+    options: [
+      "Produsen (tingkat trofik I)",
+      "Konsumen I / herbivor (tingkat trofik II)",
+      "Konsumen II / karnivor (tingkat trofik III)",
+      "Pengurai / dekomposer"
+    ],
+    ans: 1,
+    exp: "Fitoplankton berperan sebagai produsen (tingkat trofik I). Zooplankton memakan fitoplankton secara langsung sehingga berperan sebagai konsumen primer / konsumen I pada tingkat trofik II."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Aktivitas Manusia)",
+    q: "Pembakaran bahan bakar fosil secara besar-besaran oleh kendaraan bermotor dan sektor industri meningkatkan kadar karbon dioksida (CO2) di atmosfer. Mekanisme gas karbon dioksida dalam memerangkap panas di atmosfer adalah ....",
+    options: [
+      "Menyerap radiasi inframerah/panas yang dipancarkan permukaan bumi dan memantulkannya kembali ke bumi",
+      "Menutup seluruh sinar matahari agar tidak masuk ke permukaan bumi",
+      "Mengubah gas oksigen menjadi gas ozon di lapisan troposfer",
+      "Menyerap uap air sehingga awan tidak dapat terbentuk"
+    ],
+    ans: 0,
+    exp: "Sebagai gas rumah kaca, CO2 membiarkan radiasi gelombang pendek matahari masuk ke bumi, tetapi menyerap radiasi inframerah (panas) yang dipantulkan kembali oleh permukaan bumi dan memancarkannya kembali ke segala arah."
+  },
+  {
+    topic: "Ekologi & Keanekaragaman Hayati (Konservasi Hayati)",
+    q: "Perhatikan empat contoh tempat pelestarian flora dan fauna berikut:
+1. Taman Nasional Ujung Kulon
+2. Kebun Raya Bogor
+3. Cagar Alam Pangandaran
+4. Kebun Binatang / Taman Safari
+
+Pengelompokan tempat pelestarian in situ dan ex situ yang tepat adalah ....",
+    options: [
+      "In situ: 1 dan 2; Ex situ: 3 dan 4",
+      "In situ: 1 dan 3; Ex situ: 2 dan 4",
+      "In situ: 2 dan 4; Ex situ: 1 dan 3",
+      "In situ: 3 dan 4; Ex situ: 1 dan 2"
+    ],
+    ans: 1,
+    exp: "Pelestarian in situ dilakukan di dalam habitat aslinya (Taman Nasional Ujung Kulon dan Cagar Alam Pangandaran). Pelestarian ex situ dilakukan di luar habitat aslinya (Kebun Raya Bogor dan Kebun Binatang/Taman Safari)."
+  },
+  {
+    topic: "Tanah dan Kehidupan (Keasaman / pH Tanah)",
+    q: "Wilayah A memiliki curah hujan tinggi dengan penguapan (evaporasi) rendah sehingga mineral basa mudah tercuci ke lapisan bawah tanah, sedangkan Wilayah B memiliki curah hujan rendah dengan evaporasi tinggi sehingga garam/mineral cenderung tertinggal di permukaan. Prediksi kondisi keasaman (pH) tanah yang paling tepat adalah ....",
+    options: [
+      "Tanah di Wilayah A cenderung lebih asam (pH rendah) dan Wilayah B cenderung lebih netral/basa",
+      "Tanah di Wilayah A cenderung sangat basa (pH tinggi) dan Wilayah B sangat asam",
+      "Kedua wilayah memiliki pH tanah yang selalu sama yaitu 7,0",
+      "Curah hujan dan evaporasi tidak memengaruhi pH tanah"
+    ],
+    ans: 0,
+    exp: "Curah hujan tinggi melarutkan dan mencuci ion-ion basa ke lapisan bawah (leaching) sehingga menyisakan ion hidrogen yang membuat tanah lebih asam. Sebaliknya, evaporasi tinggi menarik dan menahan garam mineral basa di permukaan sehingga tanah cenderung netral hingga basa."
+  },
+  {
+    topic: "Tanah dan Kehidupan (Peran Organisme Tanah)",
+    q: "Organisme tanah seperti cacing tanah, rayap, dan bakteri saprofit menguraikan serasah daun kering dan sisa makhluk hidup menjadi humus. Penerapan peran organisme tanah tersebut dalam pertanian adalah ....",
+    options: [
+      "Menyuburkan tanah secara alami karena humus memperbaiki struktur tanah dan menyediakan unsur hara bagi tanaman",
+      "Menghentikan seluruh proses pelapukan bahan organik di dalam tanah",
+      "Menggantikan kebutuhan air irigasi secara total pada musim kemarau",
+      "Menghilangkan seluruh pori-pori udara di dalam tanah"
+    ],
+    ans: 0,
+    exp: "Dekomposisi bahan organik oleh organisme tanah menghasilkan humus yang kaya nutrisi/unsur hara, meningkatkan kemampuan tanah menahan air, dan menggemburkan struktur tanah untuk pertumbuhan akar."
+  },
+  {
+    topic: "Tanah dan Kehidupan (Konservasi Tanah)",
+    q: "Lahan pertanian di daerah perbukitan yang miring sering mengalami erosi lapisan tanah atas (topsoil) saat hujan deras. Tindakan konservasi tanah yang paling tepat dan aplikatif untuk mengatasi masalah tersebut adalah ....",
+    options: [
+      "Membuat terasering (sengkedan) dan menanam tanaman penutup tanah / vegetasi berakar kuat",
+      "Menggunduli lereng bukit agar air hujan cepat mengalir ke bawah",
+      "Membakar sisa jerami dan semak belukar secara rutin di lereng miring",
+      "Membiarkan tanah terbuka tanpa tanaman agar terkena sinar matahari langsung"
+    ],
+    ans: 0,
+    exp: "Terasering (sengkedan) memotong panjang lereng sehingga memperlambat kecepatan aliran air permukaan, sedangkan tanaman penutup tanah berakar kuat mengikat butiran tanah agar tidak mudah terkikis air hujan."
+  }
+];
+
+let currentIdx = 0;
+let userAnswers = new Array(questions.length).fill(null);
+let doubts = new Array(questions.length).fill(false);
+let totalSeconds = 90 * 60;
+let timerInterval = null;
+let isPaused = false;
+let studentData = { name: "", cls: "", num: "" };
+
+function startExam() {
+  const nameInput = document.getElementById("studentName").value.trim();
+  if (!nameInput) {
+    alert("Mohon masukkan Nama Lengkap Peserta terlebih dahulu.");
+    return;
+  }
+  studentData.name = nameInput;
+  studentData.cls = document.getElementById("studentClass").value;
+  studentData.num = document.getElementById("studentNumber").value.trim() || "-";
+
+  document.getElementById("displayStudentInfo").textContent =
+    `${studentData.name} (${studentData.cls} | No: ${studentData.num})`;
+
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("examScreen").classList.remove("hidden");
+  document.getElementById("headerControls").classList.remove("hidden");
+
+  buildNavGrid();
+  renderQuestion(0);
+  startTimer();
+}
+
+function buildNavGrid() {
+  const grid = document.getElementById("navGrid");
+  grid.innerHTML = "";
+  questions.forEach((_, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "nav-btn";
+    btn.id = `nav-btn-${idx}`;
+    btn.textContent = idx + 1;
+    btn.onclick = () => renderQuestion(idx);
+    grid.appendChild(btn);
+  });
+}
+
+function updateNavGrid() {
+  questions.forEach((_, idx) => {
+    const btn = document.getElementById(`nav-btn-${idx}`);
+    btn.className = "nav-btn";
+    if (doubts[idx]) {
+      btn.classList.add("doubt");
+    } else if (userAnswers[idx] !== null) {
+      btn.classList.add("answered");
+    }
+    if (idx === currentIdx) {
+      btn.classList.add("active");
+    }
+  });
+}
+
+function renderQuestion(idx) {
+  currentIdx = idx;
+  const item = questions[idx];
+
+  document.getElementById("qNumberBadge").textContent = `Soal No. ${idx + 1}`;
+  document.getElementById("qTopicBadge").textContent = `Kisi-Kisi #${idx + 1}: ${item.topic}`;
+  document.getElementById("questionText").textContent = item.q;
+
+  const optContainer = document.getElementById("optionsContainer");
+  optContainer.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  item.options.forEach((optText, optIdx) => {
+    const div = document.createElement("div");
+    div.className = "option-item" + (userAnswers[idx] === optIdx ? " selected" : "");
+    div.onclick = () => selectOption(optIdx);
+
+    div.innerHTML = `
+      <div class="option-letter">${letters[optIdx]}</div>
+      <div class="option-text">${optText}</div>
+    `;
+    optContainer.appendChild(div);
+  });
+
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").textContent = idx === questions.length - 1 ? "Cek Kembali" : "Selanjutnya →";
+  document.getElementById("doubtBtn").textContent = doubts[idx] ? "Batal Ragu-Ragu" : "Ragu-Ragu";
+
+  updateNavGrid();
+}
+
+function selectOption(optIdx) {
+  if (isPaused) return;
+  userAnswers[currentIdx] = optIdx;
+  renderQuestion(currentIdx);
+}
+
+function toggleDoubt() {
+  if (isPaused) return;
+  doubts[currentIdx] = !doubts[currentIdx];
+  renderQuestion(currentIdx);
+}
+
+function prevQuestion() {
+  if (currentIdx > 0) renderQuestion(currentIdx - 1);
+}
+
+function nextQuestion() {
+  if (currentIdx < questions.length - 1) {
+    renderQuestion(currentIdx + 1);
+  } else {
+    renderQuestion(0);
+  }
+}
+
+function startTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    if (!isPaused) {
+      totalSeconds--;
+      updateTimerDisplay();
+      if (totalSeconds <= 0) {
+        clearInterval(timerInterval);
+        alert("Waktu ujian telah habis! Jawaban Anda akan dikumpulkan otomatis.");
+        finishExam();
+      }
+    }
+  }, 1000);
+}
+
+function updateTimerDisplay() {
+  const mins = Math.floor(totalSeconds / 60);
+  const secs = totalSeconds % 60;
+  const display = document.getElementById("timerDisplay");
+  display.textContent = `⏱ ${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+  if (totalSeconds <= 300) {
+    display.classList.add("warning");
+  } else {
+    display.classList.remove("warning");
+  }
+}
+
+function togglePause() {
+  isPaused = !isPaused;
+  document.getElementById("pauseBtn").textContent = isPaused ? "Lanjutkan" : "Jeda";
+}
+
+function resetTimer() {
+  if (confirm("Reset waktu ujian kembali ke 90:00?")) {
+    totalSeconds = 90 * 60;
+    isPaused = false;
+    document.getElementById("pauseBtn").textContent = "Jeda";
+    updateTimerDisplay();
+  }
+}
+
+function confirmSubmit() {
+  const unanswered = userAnswers.filter(a => a === null).length;
+  const doubtCount = doubts.filter(d => d).length;
+  let msg = "Apakah Anda yakin ingin mengakhiri dan mengumpulkan ujian?";
+  if (unanswered > 0 || doubtCount > 0) {
+    msg += `
+
+Catatan:
+• Soal belum dijawab: ${unanswered}
+• Soal ditandai ragu-ragu: ${doubtCount}`;
+  }
+  if (confirm(msg)) {
+    finishExam();
+  }
+}
+
+function finishExam() {
+  clearInterval(timerInterval);
+  document.getElementById("examScreen").classList.add("hidden");
+  document.getElementById("headerControls").classList.add("hidden");
+  document.getElementById("resultScreen").classList.remove("hidden");
+
+  let correct = 0;
+  let wrong = 0;
+  let unanswered = 0;
+
+  questions.forEach((q, idx) => {
+    if (userAnswers[idx] === null) {
+      unanswered++;
+    } else if (userAnswers[idx] === q.ans) {
+      correct++;
+    } else {
+      wrong++;
+    }
+  });
+
+  const score = ((correct / questions.length) * 100).toFixed(1).replace(".0", "");
+
+  document.getElementById("resultStudentMeta").textContent =
+    `Nama: ${studentData.name} • Kelas: ${studentData.cls} • No. Peserta: ${studentData.num}`;
+  document.getElementById("finalScore").textContent = score;
+  document.getElementById("correctCount").textContent = correct;
+  document.getElementById("wrongCount").textContent = wrong;
+  document.getElementById("unansweredCount").textContent = unanswered;
+
+  renderReview();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function renderReview() {
+  const container = document.getElementById("reviewContainer");
+  container.innerHTML = "";
+  const letters = ["A", "B", "C", "D"];
+
+  questions.forEach((item, idx) => {
+    const uAns = userAnswers[idx];
+    const isCorrect = uAns === item.ans;
+    const card = document.createElement("div");
+    card.className = "review-card " + (isCorrect ? "correct" : "wrong");
+
+    const userText = uAns !== null ? `${letters[uAns]}. ${item.options[uAns]}` : "Tidak dijawab";
+    const keyText = `${letters[item.ans]}. ${item.options[item.ans]}`;
+
+    card.innerHTML = `
+      <span class="review-status ${isCorrect ? "status-correct" : "status-wrong"}">
+        ${isCorrect ? "✓ Benar" : "✕ Salah"} • Soal No. ${idx + 1}
+      </span>
+      <div style="font-weight:600; margin-bottom:10px; white-space:pre-line;">${item.q}</div>
+      <div style="font-size:14px; margin-bottom:4px;"><strong>Jawaban Anda:</strong> ${userText}</div>
+      <div style="font-size:14px; color:var(--success);"><strong>Kunci Jawaban:</strong> ${keyText}</div>
+      <div class="explanation-box"><strong>Pembahasan:</strong> ${item.exp}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function restartExam() {
+  currentIdx = 0;
+  userAnswers = new Array(questions.length).fill(null);
+  doubts = new Array(questions.length).fill(false);
+  totalSeconds = 90 * 60;
+  isPaused = false;
+  updateTimerDisplay();
+
+  document.getElementById("resultScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
